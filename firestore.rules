@@ -1,0 +1,184 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection quotes (ID: auto) -> fields:
+//     ownerId: string (required, immutable, == auth.uid, size 1..128)
+//     name: string (required, size 1..120)
+//     phone: string (required, size 1..40)
+//     email: string (required, valid email, size <= 160)
+//     service: string (required, size 1..100)
+//     pickup: string (required, size 1..240)
+//     delivery: string (required, size 1..240)
+//     notes: string (required, size <= 2000)
+//     estimatedCuft: int (required, 0..100000)
+//     status: string (required, == 'submitted')
+//     createdAt: string (required, ISO-8601, size 20..40)
+//   Collection bookings (ID: auto) -> fields:
+//     ownerId: string (required, immutable, == auth.uid, size 1..128)
+//     name: string (required, size 1..120)
+//     requestedDate: string (required, YYYY-MM-DD)
+//     pickup: string (required, size 1..240)
+//     delivery: string (required, size 1..240)
+//     phone: string (required, size 1..40)
+//     email: string (required, valid email, size <= 160)
+//     insurance: string (required, 'All Risks' | 'Total Loss' | 'Own Insurance')
+//     declaredValueEur: number (required, 0..10000000)
+//     signature: string (required, size 1..120)
+//     status: string (required, == 'requested')
+//     createdAt: string (required, ISO-8601, size 20..40)
+//   Collection packaging_orders (ID: auto) -> fields:
+//     ownerId: string (required, immutable, == auth.uid, size 1..128)
+//     itemsSummary: string (required, size 1..1500)
+//     itemCount: int (required, 1..1000)
+//     totalEur: number (required, > 0 and <= 100000)
+//     status: string (required, == 'requested')
+//     createdAt: string (required, ISO-8601, size 20..40)
+//
+// Access Matrix:
+//   quotes -> get/list/delete: owner only (resource.data.ownerId == request.auth.uid);
+//             create: signed-in owner + isValidQuote; update: denied.
+//   bookings -> get/list/delete: owner only;
+//               create: signed-in owner + isValidBooking; update: denied.
+//   packaging_orders -> get/list/delete: owner only;
+//                       create: signed-in owner + isValidPackagingOrder; update: denied.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isNonEmptyStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 160
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$");
+    }
+
+    function isValidIsoTimestamp(ts) {
+      return ts is string
+        && ts.size() >= 20
+        && ts.size() <= 40
+        && ts.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidContact(data) {
+      return isNonEmptyStr(data.ownerId, 128)
+        && isNonEmptyStr(data.name, 120)
+        && isNonEmptyStr(data.phone, 40)
+        && isValidEmail(data.email);
+    }
+
+    function isValidRoute(data) {
+      return isNonEmptyStr(data.pickup, 240)
+        && isNonEmptyStr(data.delivery, 240);
+    }
+
+    function isValidQuoteKeys(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'phone', 'email', 'service',
+          'pickup', 'delivery', 'notes', 'estimatedCuft', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'phone', 'email', 'service',
+          'pickup', 'delivery', 'notes', 'estimatedCuft', 'status', 'createdAt'
+        ]);
+    }
+
+    function isValidQuote(data) {
+      return isValidQuoteKeys(data)
+        && isValidContact(data)
+        && isValidRoute(data)
+        && isNonEmptyStr(data['service'], 100)
+        && data.notes is string && data.notes.size() <= 2000
+        && data.estimatedCuft is int && data.estimatedCuft >= 0 && data.estimatedCuft <= 100000
+        && data.status == 'submitted'
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    function isValidBookingKeys(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'requestedDate', 'pickup', 'delivery',
+          'phone', 'email', 'insurance', 'declaredValueEur', 'signature', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'requestedDate', 'pickup', 'delivery',
+          'phone', 'email', 'insurance', 'declaredValueEur', 'signature', 'status', 'createdAt'
+        ]);
+    }
+
+    function isValidBookingDetails(data) {
+      return data.requestedDate is string
+        && data.requestedDate.matches("^\\d{4}-\\d{2}-\\d{2}$")
+        && data.insurance in ['All Risks', 'Total Loss', 'Own Insurance']
+        && data.declaredValueEur is number
+        && data.declaredValueEur >= 0
+        && data.declaredValueEur <= 10000000
+        && isNonEmptyStr(data.signature, 120);
+    }
+
+    function isValidBooking(data) {
+      return isValidBookingKeys(data)
+        && isValidContact(data)
+        && isValidRoute(data)
+        && isValidBookingDetails(data)
+        && data.status == 'requested'
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    function isValidPackagingOrderKeys(data) {
+      return data.keys().hasAll([
+          'ownerId', 'itemsSummary', 'itemCount', 'totalEur', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'itemsSummary', 'itemCount', 'totalEur', 'status', 'createdAt'
+        ]);
+    }
+
+    function isValidPackagingOrder(data) {
+      return isValidPackagingOrderKeys(data)
+        && isNonEmptyStr(data.ownerId, 128)
+        && isNonEmptyStr(data.itemsSummary, 1500)
+        && data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 1000
+        && data.totalEur is number && data.totalEur > 0 && data.totalEur <= 100000
+        && data.status == 'requested'
+        && isValidIsoTimestamp(data.createdAt);
+    }
+
+    match /quotes/{quoteId} {
+      allow get, list: if isOwner(resource.data.ownerId);
+      allow create: if isOwner(request.resource.data.ownerId)
+        && isValidQuote(request.resource.data);
+      allow update: if false;
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    match /bookings/{bookingId} {
+      allow get, list: if isOwner(resource.data.ownerId);
+      allow create: if isOwner(request.resource.data.ownerId)
+        && isValidBooking(request.resource.data);
+      allow update: if false;
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    match /packaging_orders/{orderId} {
+      allow get, list: if isOwner(resource.data.ownerId);
+      allow create: if isOwner(request.resource.data.ownerId)
+        && isValidPackagingOrder(request.resource.data);
+      allow update: if false;
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

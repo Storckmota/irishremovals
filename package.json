@@ -1,0 +1,13 @@
+{
+  "name": "irish-removals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Irish Removals — Local, National, UK & International Moving Company web application",
+  "scripts": {
+    "build": "bun build src/app.js --outfile=dist/app.bundle.js --target=browser --minify",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "firebase": "^11.0.0"
+  }
+}

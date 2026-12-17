@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "QuoteRequest": {
+      "title": "Quote Request",
+      "description": "Quick quote or room inventory moving enquiry submitted by a signed-in visitor.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the requester.",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Requester full name.",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number.",
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "description": "Contact email address.",
+          "maxLength": 160
+        },
+        "service": {
+          "type": "string",
+          "description": "Requested removal or storage service type.",
+          "maxLength": 100
+        },
+        "pickup": {
+          "type": "string",
+          "description": "Collection address or city.",
+          "maxLength": 240
+        },
+        "delivery": {
+          "type": "string",
+          "description": "Destination address or city.",
+          "maxLength": 240
+        },
+        "notes": {
+          "type": "string",
+          "description": "Move details, access notes, or self-survey inventory summary.",
+          "maxLength": 2000
+        },
+        "estimatedCuft": {
+          "type": "number",
+          "description": "Optional estimated load volume in cubic feet."
+        },
+        "status": {
+          "type": "string",
+          "description": "Enquiry status (submitted).",
+          "pattern": "^submitted$"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp.",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "phone",
+        "email",
+        "service",
+        "pickup",
+        "delivery",
+        "notes",
+        "estimatedCuft",
+        "status",
+        "createdAt"
+      ]
+    },
+    "BookingRequest": {
+      "title": "Booking Request",
+      "description": "Official removal or storage booking with transit insurance declaration.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the customer.",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Customer full legal name.",
+          "maxLength": 120
+        },
+        "requestedDate": {
+          "type": "string",
+          "description": "Requested move or storage start date (YYYY-MM-DD).",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "pickup": {
+          "type": "string",
+          "description": "Full collection address.",
+          "maxLength": 240
+        },
+        "delivery": {
+          "type": "string",
+          "description": "Full delivery address.",
+          "maxLength": 240
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number.",
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "description": "Contact email address.",
+          "maxLength": 160
+        },
+        "insurance": {
+          "type": "string",
+          "description": "Selected transit insurance option.",
+          "pattern": "^(All Risks|Total Loss|Own Insurance)$"
+        },
+        "declaredValueEur": {
+          "type": "number",
+          "description": "Declared total consignment value in euros."
+        },
+        "signature": {
+          "type": "string",
+          "description": "Typed customer declaration signature.",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "Booking request status (requested).",
+          "pattern": "^requested$"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp.",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "requestedDate",
+        "pickup",
+        "delivery",
+        "phone",
+        "email",
+        "insurance",
+        "declaredValueEur",
+        "signature",
+        "status",
+        "createdAt"
+      ]
+    },
+    "PackagingOrder": {
+      "title": "Packaging Order",
+      "description": "Packaging supplies delivery order for Southern Ireland.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the buyer.",
+          "maxLength": 128
+        },
+        "itemsSummary": {
+          "type": "string",
+          "description": "Formatted list of ordered packaging SKUs and quantities.",
+          "maxLength": 1500
+        },
+        "itemCount": {
+          "type": "number",
+          "description": "Total number of packaging units ordered."
+        },
+        "totalEur": {
+          "type": "number",
+          "description": "Estimated order subtotal in euros."
+        },
+        "status": {
+          "type": "string",
+          "description": "Order request status (requested).",
+          "pattern": "^requested$"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp.",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "ownerId",
+        "itemsSummary",
+        "itemCount",
+        "totalEur",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/quotes/{quoteId}": {
+      "schema": "QuoteRequest",
+      "description": "Customer quick quotes and room-survey enquiries scoped by ownerId."
+    },
+    "/bookings/{bookingId}": {
+      "schema": "BookingRequest",
+      "description": "Removal and storage booking requests with insurance declarations scoped by ownerId."
+    },
+    "/packaging_orders/{orderId}": {
+      "schema": "PackagingOrder",
+      "description": "Packaging supplies orders scoped by ownerId."
+    }
+  }
+}
