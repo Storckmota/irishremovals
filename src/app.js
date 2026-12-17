@@ -986,6 +986,9 @@ async function ensureSignedIn(feedbackEl) {
 
   function openPanel(panel) {
     closeAllDropdowns();
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
     closeAllDrawers();
     anyDrawerOpen = true;
     backdrop.classList.add('is-open');
@@ -993,6 +996,8 @@ async function ensureSignedIn(feedbackEl) {
     panel.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     header.classList.remove('is-hidden');
+    const closeBtn = panel.querySelector('.drawer-close');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
 
   function openServiceDetail(serviceKey) {
