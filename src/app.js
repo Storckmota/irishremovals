@@ -745,19 +745,237 @@ async function ensureSignedIn(feedbackEl) {
   renderInventory();
 
   /* ------------------------------------------------------------------------
-     7. DRAWER MANAGEMENT (Quote / Cart / Mobile Menu)
+     7. NAVBAR DROPDOWNS & DRAWER MANAGEMENT (Service / Quote / Cart / Mobile)
      ------------------------------------------------------------------------ */
+  const SERVICE_CATALOG = {
+    'removals-cork': {
+      kicker: 'IRISH REMOVAL SERVICES · CORK',
+      title: 'REMOVALS CORK',
+      image: 'assets/cork_nationwide.webp',
+      lead: 'Local Cork city & county house moves, apartment relocations, self-move trailer hire, and hourly vehicle & driver hire backed by 30+ years of Munster experience.',
+      points: [
+        'Full or partial packing service — or heavy-duty boxes supplied directly from our Cork depot',
+        'Self-move trailer hire (Cork only) and hourly van & experienced driver hire',
+        'House clearance across Cork and Munster with personal attention & care',
+        'Direct connections to Dublin, Kerry, nationwide Ireland and weekly UK runs',
+      ],
+      depotLabel: 'CORK OFFICE & STORAGE DEPOT',
+      depotAddress: 'Public Storage Centre, Bandon Road Roundabout, Bishopstown, Cork',
+      depotPhone: '021-4543976',
+      depotTel: '+353214543976',
+      prefill: 'Direct Load (Ireland / UK)',
+    },
+    'removals-dublin': {
+      kicker: 'IRISH REMOVAL SERVICES · DUBLIN',
+      title: 'REMOVALS DUBLIN',
+      image: 'assets/hero_corridor.webp',
+      lead: 'Dedicated Georgian townhouse, apartment, and family home removals across Dublin city, Greater Dublin, and nationwide corridors.',
+      points: [
+        'Experienced urban crews trained for narrow Georgian steps, lifts, and restricted parking',
+        'Next-day direct loads between Dublin, Cork, Kerry, and the UK',
+        'Full export-grade wrapping for glassware, artwork, and fine furniture',
+        'Secure Dublin storage and commercial relocation support from our Tallaght depot',
+      ],
+      depotLabel: 'DUBLIN OFFICE',
+      depotAddress: '17 Hibernian Estate, off Greenhills Road, Tallaght, Dublin 24',
+      depotPhone: '01-6722022',
+      depotTel: '+35316722022',
+      prefill: 'Direct Load (Ireland / UK)',
+    },
+    'removals-ireland': {
+      kicker: 'IRISH REMOVAL SERVICES · NATIONWIDE',
+      title: 'REMOVALS IRELAND',
+      image: 'assets/home_delivery.webp',
+      lead: 'Reliable door-to-door domestic and office moving across all 32 counties — whether you are moving one room or an entire family home.',
+      points: [
+        'Dedicated direct-load trucks on your preferred collection date',
+        'Cost-effective weekly shared part-load runs across Ireland',
+        'Optional All Risks or Total Loss transit insurance cover',
+        'Coordinated storage in Cork, Ballyvourney/Kerry, and Dublin when move dates overlap',
+      ],
+      depotLabel: 'NATIONWIDE DESK (CORK & KERRY)',
+      depotAddress: 'Cork 021-4543976 · Dublin 01-6722022 · Kerry 064-6694199',
+      depotPhone: '021-4543976',
+      depotTel: '+353214543976',
+      prefill: 'Direct Load (Ireland / UK)',
+    },
+    'part-loads': {
+      kicker: 'IRISH REMOVAL SERVICES · WEEKLY SHARED LOADS',
+      title: 'PART LOADS',
+      image: 'assets/hero_dublin_pack.webp',
+      lead: 'Pay strictly for the truck space you need with our weekly part-load service operating across Ireland, the UK, and mainland Europe.',
+      points: [
+        'Ideal for single furniture items, studio flats, student moves, or small consignments',
+        'Weekly scheduled departures across Ireland, London, UK nationwide, and Europe',
+        'Self-contained, blanket-wrapped transit with delivery within up to 7 working days',
+        'Full customs clearance guidance included on Ireland–UK shipments',
+      ],
+      depotLabel: 'WEEKLY PART LOAD BOOKINGS',
+      depotAddress: 'Ireland · UK · Europe Weekly Scheduled Corridors',
+      depotPhone: '021-4543976',
+      depotTel: '+353214543976',
+      prefill: 'Weekly Part Load (Ireland / UK / EU)',
+    },
+    'storage-cork': {
+      kicker: '24/7 CCTV STORAGE · FROM €20 / WEEK',
+      title: 'HOME REMOVALS STORAGE CORK',
+      image: 'assets/service_storage.webp',
+      lead: 'Scalable, spotless storage facilities in Cork, Ballyvourney (Kerry border), Dublin, and London — monitored 24/7 by CCTV and central security.',
+      points: [
+        'Cork & Kerry storage starting from €20.00 per week with flexible terms',
+        'Self-storage accessible units, pallet storage, and sealed export crate storage',
+        'Outside 20ft container storage plus dedicated car & machinery storage',
+        'Direct door-to-vault collection and redelivery by our own removals crew',
+      ],
+      depotLabel: 'CORK & BALLYVOURNEY STORAGE CENTRES',
+      depotAddress: 'Bishopstown, Cork & Unit 2 Údarás Industrial Estate, Ballyvourney, P12 H773',
+      depotPhone: '021-4543976',
+      depotTel: '+353214543976',
+      prefill: '24/7 Storage Enquiry',
+    },
+    'piano-removals': {
+      kicker: 'SPECIALIST CARE · FULLY INSURED',
+      title: 'PIANO REMOVALS',
+      image: 'assets/hero_piano_move.webp',
+      lead: 'Dedicated grand, baby grand, upright, and digital piano removals for homes, music schools, concert venues, and commercial clients.',
+      points: [
+        'Heavy quilted piano covers, custom dollies, and woven lifting straps on every move',
+        'Trained specialist crews experienced with stairs, turns, and delicate finishes',
+        'Available locally across Cork, Dublin, Kerry, nationwide Ireland, and the UK',
+        'Fully insured with optional All Risks transit cover available on booking',
+      ],
+      depotLabel: 'PIANO & ANTIQUE SPECIALIST DESK',
+      depotAddress: 'Cork 021-4543976 · Dublin 01-6722022 · UK +44 20 7112 8554',
+      depotPhone: '021-4543976',
+      depotTel: '+353214543976',
+      prefill: 'Piano / Antique Removal',
+    },
+    'business-removals': {
+      kicker: 'COMMERCIAL & OFFICE RELOCATIONS',
+      title: 'BUSINESS REMOVALS',
+      image: 'assets/service_office.webp',
+      lead: 'Minimal-downtime office and commercial relocations managed end-to-end by our dedicated Office Move Coordinator, Trevor Mulcahy.',
+      points: [
+        'Pre-move site survey and tailored relocation plan with a single project manager',
+        'After-hours & 7-day moving schedules to keep your team productive',
+        'IT equipment packing & unpacking directly to designated desks plus furniture reassembly',
+        'Commercial file crate hire and secure off-site document & archive storage',
+      ],
+      depotLabel: 'OFFICE MOVE COORDINATOR · TREVOR MULCAHY',
+      depotAddress: 'Direct commercial line across Cork, Dublin, Ireland & UK',
+      depotPhone: '087 2268602',
+      depotTel: '+353872268602',
+      prefill: 'Business / Office Relocation',
+    },
+    'london-removals': {
+      kicker: 'UK SERVICES · NORTH LONDON DEPOT',
+      title: 'LONDON REMOVALS',
+      image: 'assets/split_uk_london.webp',
+      lead: 'Regular weekly part-load and dedicated next-day direct removals linking Greater London with Cork, Dublin, Kerry, and all of Ireland.',
+      points: [
+        'Operated directly through our North London Oakleigh depot (London N20 0UA)',
+        'Complete customs paperwork guidance for post-Brexit Ireland–UK moves',
+        'Full packing, fragile antique care, and short- or long-term London storage',
+        'Door-to-door service across Central, Greater London, and the Home Counties',
+      ],
+      depotLabel: 'LONDON / UK DEPOT',
+      depotAddress: 'Unit 184–186 Oakleigh Road North, Oakleigh, London, N20 0UA',
+      depotPhone: '+44 20 7112 8554',
+      depotTel: '+442071128554',
+      prefill: 'UK / London Removal',
+    },
+    'uk-removals': {
+      kicker: 'UK SERVICES · IRELAND ↔ BRITAIN',
+      title: 'UK REMOVALS',
+      image: 'assets/hero_corridor.webp',
+      lead: 'Door-to-door house and commercial removals between Ireland and every UK region — England, Scotland, and Wales.',
+      points: [
+        'Choose dedicated next-day Direct Load or budget-friendly Weekly Part Load',
+        'Customs clearance assistance and Transfer of Residence documentation support',
+        'Export-grade packing cartons, wardrobe rails, and protective blankets',
+        'Backed by Irish & UK offices so you always speak directly with our own team',
+      ],
+      depotLabel: 'UK & IRELAND OPERATIONS',
+      depotAddress: 'London +44 20 7112 8554 · Cork 021-4543976 · Dublin 01-6722022',
+      depotPhone: '+44 20 7112 8554',
+      depotTel: '+442071128554',
+      prefill: 'UK / London Removal',
+    },
+    'piano-removals-uk': {
+      kicker: 'UK SERVICES · SPECIALIST INSTRUMENT MOVERS',
+      title: 'PIANO REMOVALS UK',
+      image: 'assets/hero_piano_move.webp',
+      lead: 'Specialist insured piano transport between Ireland and London or anywhere across the United Kingdom — upright, digital, baby grand, and concert grand.',
+      points: [
+        'Dedicated temperature-conscious quilted transit with specialist piano skids & straps',
+        'Door-to-door weekly part-load or dedicated direct crossings between Ireland & the UK',
+        'Customs documentation guidance for cross-border instrument transport',
+        'Fully insured with optional All Risks declared-value cover',
+      ],
+      depotLabel: 'UK PIANO REMOVALS DESK',
+      depotAddress: 'Unit 184–186 Oakleigh Road North, Oakleigh, London, N20 0UA',
+      depotPhone: '+44 20 7112 8554',
+      depotTel: '+442071128554',
+      prefill: 'Piano / Antique Removal',
+    },
+    gallery: {
+      kicker: 'FLEET, CREW & OPERATIONS',
+      title: 'GALLERY',
+      isGallery: true,
+      lead: 'A closer look at our fleet, specialist piano handling, commercial office crates, heavy-duty packing supplies, and 24/7 monitored storage facilities.',
+      galleryImages: [
+        { src: 'assets/hero_corridor.webp', alt: 'Evening removal truck and crew on Georgian street' },
+        { src: 'assets/cork_nationwide.webp', alt: 'Irish Removals truck on Cork & Kerry coastal route' },
+        { src: 'assets/split_uk_london.webp', alt: 'London Victorian street loading crew' },
+        { src: 'assets/hero_piano_move.webp', alt: 'Specialist baby grand piano move' },
+        { src: 'assets/service_office.webp', alt: 'Commercial office relocation crates in Dublin' },
+        { src: 'assets/service_storage.webp', alt: '24/7 CCTV emerald self-storage units and export crates' },
+        { src: 'assets/hero_dublin_pack.webp', alt: 'Georgian townhouse full packing service' },
+        { src: 'assets/boxes_supplies.webp', alt: 'Heavy-duty double-walled boxes, bubble wrap & tape' },
+      ],
+      depotLabel: 'IRISH REMOVALS SPECIALISTS LTD',
+      depotAddress: 'Cork · Dublin · Kerry · London — 30+ Years in Motion',
+      depotPhone: '021-4543976',
+      depotTel: '+353214543976',
+      prefill: 'Direct Load (Ireland / UK)',
+    },
+  };
+
   const backdrop = document.getElementById('drawerBackdrop');
   const quoteDrawer = document.getElementById('quoteDrawer');
   const cartDrawer = document.getElementById('cartDrawer');
+  const serviceDrawer = document.getElementById('serviceDrawer');
   const mobileNav = document.getElementById('mobileNav');
   const drawerTabs = Array.from(document.querySelectorAll('#quoteDrawer .drawer-tab'));
   const tabPanes = Array.from(document.querySelectorAll('#quoteDrawer .tab-pane'));
+  const navDropdowns = Array.from(document.querySelectorAll('[data-dropdown]'));
+
+  function closeAllDropdowns() {
+    navDropdowns.forEach((dd) => {
+      dd.classList.remove('is-open');
+      const btn = dd.querySelector(':scope > .nav-link');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  navDropdowns.forEach((dd) => {
+    const trigger = dd.querySelector(':scope > .nav-link');
+    if (!trigger) return;
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !dd.classList.contains('is-open');
+      closeAllDropdowns();
+      if (willOpen) {
+        dd.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
 
   function closeAllDrawers() {
     anyDrawerOpen = false;
     backdrop.classList.remove('is-open');
-    [quoteDrawer, cartDrawer, mobileNav].forEach((panel) => {
+    [quoteDrawer, cartDrawer, serviceDrawer, mobileNav].forEach((panel) => {
       if (!panel) return;
       panel.classList.remove('is-open');
       panel.setAttribute('aria-hidden', 'true');
@@ -767,6 +985,7 @@ async function ensureSignedIn(feedbackEl) {
   }
 
   function openPanel(panel) {
+    closeAllDropdowns();
     closeAllDrawers();
     anyDrawerOpen = true;
     backdrop.classList.add('is-open');
@@ -774,6 +993,53 @@ async function ensureSignedIn(feedbackEl) {
     panel.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     header.classList.remove('is-hidden');
+  }
+
+  function openServiceDetail(serviceKey) {
+    const data = SERVICE_CATALOG[serviceKey];
+    if (!data || !serviceDrawer) return;
+    const kickerEl = document.getElementById('serviceDrawerKicker');
+    const titleEl = document.getElementById('serviceDrawerTitle');
+    const bodyEl = document.getElementById('serviceDrawerBody');
+    const quoteBtn = document.getElementById('serviceDrawerQuoteBtn');
+
+    if (kickerEl) kickerEl.textContent = data.kicker;
+    if (titleEl) titleEl.textContent = data.title;
+    if (quoteBtn) {
+      quoteBtn.textContent = `Get a Quote — ${data.title}`;
+      quoteBtn.setAttribute('data-open-quote', 'quick');
+      quoteBtn.setAttribute('data-prefill', data.prefill);
+    }
+
+    if (bodyEl) {
+      if (data.isGallery) {
+        const imgs = data.galleryImages
+          .map((img) => `<img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.alt)}" />`)
+          .join('');
+        bodyEl.innerHTML = `
+          <p class="service-lead">${escapeHtml(data.lead)}</p>
+          <div class="service-gallery-grid">${imgs}</div>
+          <div class="service-depot-box">
+            <span class="mono-meta" style="color: var(--emerald-heritage);">${escapeHtml(data.depotLabel)}</span>
+            <p style="font-size: 14px; color: var(--ink-secondary);">${escapeHtml(data.depotAddress)}</p>
+            <a href="tel:${escapeHtml(data.depotTel)}" style="font-weight: 700; color: var(--ink-primary);" class="tabular">Call ${escapeHtml(data.depotPhone)}</a>
+          </div>
+        `;
+      } else {
+        const pointsHtml = data.points.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('');
+        bodyEl.innerHTML = `
+          <img class="service-hero-img" src="${escapeHtml(data.image)}" alt="${escapeHtml(data.title)}" />
+          <p class="service-lead">${escapeHtml(data.lead)}</p>
+          <ul class="service-points">${pointsHtml}</ul>
+          <div class="service-depot-box">
+            <span class="mono-meta" style="color: var(--emerald-heritage);">${escapeHtml(data.depotLabel)}</span>
+            <p style="font-size: 14px; color: var(--ink-secondary);">${escapeHtml(data.depotAddress)}</p>
+            <a href="tel:${escapeHtml(data.depotTel)}" style="font-weight: 700; color: var(--ink-primary);" class="tabular">Direct Line: ${escapeHtml(data.depotPhone)}</a>
+          </div>
+        `;
+      }
+    }
+    openPanel(serviceDrawer);
   }
 
   function switchQuoteTab(tabName) {
@@ -788,6 +1054,16 @@ async function ensureSignedIn(feedbackEl) {
   }
 
   document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-dropdown]')) {
+      closeAllDropdowns();
+    }
+
+    const serviceTrigger = e.target.closest('[data-open-service]');
+    if (serviceTrigger) {
+      openServiceDetail(serviceTrigger.dataset.openService);
+      return;
+    }
+
     const openQuoteTrigger = e.target.closest('[data-open-quote]');
     if (openQuoteTrigger) {
       const targetTab = openQuoteTrigger.dataset.openQuote || 'quick';
@@ -825,7 +1101,10 @@ async function ensureSignedIn(feedbackEl) {
   if (backdrop) backdrop.addEventListener('click', closeAllDrawers);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && anyDrawerOpen) closeAllDrawers();
+    if (e.key === 'Escape') {
+      closeAllDropdowns();
+      if (anyDrawerOpen) closeAllDrawers();
+    }
   });
 
   const applyInventoryBtn = document.getElementById('applyInventoryBtn');
