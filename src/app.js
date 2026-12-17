@@ -974,6 +974,7 @@ async function ensureSignedIn(feedbackEl) {
 
   function closeAllDrawers() {
     anyDrawerOpen = false;
+    document.body.classList.remove('drawer-open');
     backdrop.classList.remove('is-open');
     [quoteDrawer, cartDrawer, serviceDrawer, mobileNav].forEach((panel) => {
       if (!panel) return;
@@ -991,6 +992,7 @@ async function ensureSignedIn(feedbackEl) {
     }
     closeAllDrawers();
     anyDrawerOpen = true;
+    document.body.classList.add('drawer-open');
     backdrop.classList.add('is-open');
     panel.classList.add('is-open');
     panel.setAttribute('aria-hidden', 'false');

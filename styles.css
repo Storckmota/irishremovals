@@ -522,6 +522,12 @@ button {
     visibility 0s linear 0s;
 }
 
+body.drawer-open .nav-dropdown-menu {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 .nav-dropdown-item {
   width: 100%;
   display: flex;

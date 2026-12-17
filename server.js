@@ -70,7 +70,7 @@ const server = http.createServer((req, res) => {
     const cacheControl =
       ext === '.webp' || ext === '.png' || ext === '.jpg'
         ? 'public, max-age=86400'
-        : 'public, max-age=300';
+        : 'no-cache';
 
     res.writeHead(200, {
       'Content-Type': contentType,
